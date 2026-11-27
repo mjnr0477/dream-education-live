@@ -116,7 +116,8 @@
         "description": "A Books2Read link shared separately; its title has not been matched to the verified catalogue.",
         "url": "https://books2read.com/u/aPNrMq"
       }
-    ];    const freeReading = [
+    ];
+    const freeReading = [
       { title: "Pride and Prejudice", description: "Jane Austen's classic novel, available to read free from Project Gutenberg.", label: "Read free", url: "https://www.gutenberg.org/ebooks/1342" },
       { title: "The Adventures of Sherlock Holmes", description: "Arthur Conan Doyle's collection of detective stories, available free.", label: "Read free", url: "https://www.gutenberg.org/ebooks/1661" },
       { title: "Alice's Adventures in Wonderland", description: "Lewis Carroll's imaginative classic, available free.", label: "Read free", url: "https://www.gutenberg.org/ebooks/11" },
