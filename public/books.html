@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#090d18">
+<meta name="description" content="Browse books, compare available editions and open the bookstore that suits you.">
+<title>Books & Bookstores</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--bg:#090d18;--panel:#121a29;--panel2:#172235;--line:#29364b;--text:#f3f6ff;--muted:#9aa8bd;--accent:#b7a5ff;--accent2:#8ce7d3;font-family:"DM Sans",system-ui,sans-serif;background:var(--bg);color:var(--text)}
+*{box-sizing:border-box}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% -10%,#283253 0,transparent 42%),var(--bg)}
+a{color:inherit}
+button,input,select{font:inherit}
+:where(a,button,input,select,summary):focus-visible{outline:2px solid var(--accent2);outline-offset:3px}
+main{width:min(1160px,calc(100% - 32px));margin:0 auto;padding:20px 0 60px}
+header{display:flex;align-items:center;justify-content:space-between;gap:14px;margin-bottom:44px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font:700 17px "Space Grotesk",sans-serif;letter-spacing:.06em}
+.brand-mark{display:grid;place-items:center;width:36px;height:36px;border-radius:12px;background:linear-gradient(135deg,#c4b5fd,#73e6d0);color:#101626;font-size:20px}
+.brand span:last-child{color:var(--accent)}
+.header-actions{display:flex;align-items:center;gap:14px}
+.header-actions a{color:#c4cee0;text-decoration:none;font-size:12px}
+.header-actions a:hover{text-decoration:underline}
+.hero{padding:clamp(22px,5vw,42px);border:1px solid #45516d;border-radius:24px;background:linear-gradient(135deg,#1a2740ed,#111a2aed 60%,#19253bed);box-shadow:0 18px 55px #0004}
+.eyebrow{margin:0 0 12px;color:var(--accent);font-size:10px;font-weight:800;letter-spacing:.2em;text-transform:uppercase}
+h1{max-width:780px;margin:0;font:600 clamp(34px,7vw,58px)/1.02 "Space Grotesk",sans-serif;letter-spacing:-.05em}
+h1 span{color:#bcb0ff}
+.hero-copy{max-width:720px;margin:15px 0 0;color:#b9c5d8;font-size:14px;line-height:1.75}
+.hero-actions{display:flex;flex-wrap:wrap;gap:10px;margin-top:22px}
+.hero-button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:10px 15px;border:1px solid #7d70bd;border-radius:11px;background:var(--accent);color:#111625;text-decoration:none;font-size:12px;font-weight:800}
+.hero-button.secondary{background:#111b2c;border-color:#394a65;color:#e8edfa}
+.toolbar{display:grid;grid-template-columns:minmax(220px,1.5fr) minmax(190px,1fr) minmax(150px,.75fr);gap:12px;margin:24px 0 10px}
+.field{display:grid;gap:7px;min-width:0}
+.field label{color:#c7d0e1;font-size:11px;font-weight:700}
+.field input,.field select{width:100%;min-height:43px;padding:10px 12px;border:1px solid #35445c;border-radius:11px;background:#101827;color:var(--text);font-size:13px}
+.field input::placeholder{color:#77869d}
+.preference-status{margin:8px 0 0;color:#8291aa;font-size:11px;line-height:1.6}
+.catalogue-heading{display:flex;align-items:end;justify-content:space-between;gap:12px;margin:30px 0 14px}
+.catalogue-heading h2{margin:0;font:600 21px "Space Grotesk",sans-serif}
+.catalogue-heading p{margin:5px 0 0;color:var(--muted);font-size:12px;line-height:1.5}
+.count{white-space:nowrap;color:#b8c5da;font-size:11px}
+.book-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:13px}
+.book-card{display:grid;grid-template-columns:112px minmax(0,1fr);gap:15px;min-width:0;padding:15px;border:1px solid var(--line);border-radius:17px;background:linear-gradient(145deg,#151f31,#101827);box-shadow:0 8px 28px #0002}
+.book-cover{display:flex;align-items:center;justify-content:center;min-height:164px;overflow:hidden;border-radius:10px;background:linear-gradient(145deg,#443d70,#1a2a3a 62%,#203b3b);color:#e5dcff;text-align:center}
+.book-cover.no-image{padding:12px;font:700 12px/1.35 "Space Grotesk",sans-serif;letter-spacing:.08em;text-transform:uppercase}
+.book-cover-image{width:100%;height:100%;min-height:164px;object-fit:cover}
+.book-cover.cover-failed{background:linear-gradient(145deg,#443d70,#1a2a3a 62%,#203b3b)}
+.book-main{min-width:0;display:flex;flex-direction:column;align-items:flex-start}
+.book-meta{display:flex;flex-wrap:wrap;gap:8px;color:#a99bdf;font-size:9px;font-weight:800;letter-spacing:.08em;text-transform:uppercase}
+.book-meta span+span{color:#7f91aa}
+.book-main h3{margin:7px 0 6px;font:600 17px/1.25 "Space Grotesk",sans-serif;overflow-wrap:anywhere}
+.book-description{margin:0;color:#9daabe;font-size:11px;line-height:1.6}
+.format-list{display:flex;flex-wrap:wrap;gap:5px;margin:10px 0}
+.format-chip{padding:4px 7px;border:1px solid #34435b;border-radius:99px;background:#111b2b;color:#c4d0e2;font-size:9px}
+.preferred-options{width:100%;margin:5px 0 3px;padding:9px;border:1px solid #47756e;border-radius:11px;background:#122a2b}
+.mini-heading{margin:0 0 7px;color:#9debd8;font-size:10px;font-weight:800}
+.store-links{display:grid;grid-template-columns:repeat(auto-fit,minmax(135px,1fr));gap:7px;margin-top:10px}
+.store-link{position:relative;display:flex;flex-direction:column;gap:3px;min-width:0;padding:9px 26px 9px 10px;border:1px solid #3a4960;border-radius:9px;background:#111c2d;text-decoration:none}
+.store-link:hover{border-color:#8d80d3;background:#1a2840}
+.store-link.is-preferred{border-color:#55a897;background:#183532}
+.store-name{color:#edf2ff;font-size:11px;font-weight:800;overflow-wrap:anywhere}
+.store-format{color:#97a7bd;font-size:9px}
+.preferred-tag{color:#a3edda;font-size:9px;font-weight:800}
+.store-arrow{position:absolute;right:9px;top:9px;color:#bdb0ff;font-size:12px}
+.universal-links{display:flex;flex-wrap:wrap;gap:7px;margin:7px 0 2px}
+.universal-link{display:inline-flex;align-items:center;justify-content:center;gap:7px;min-height:36px;padding:8px 10px;border:1px solid #766bb2;border-radius:9px;background:#282247;color:#ded6ff;text-decoration:none;font-size:10px;font-weight:800}
+.universal-link:hover{background:#352d5b}
+.preference-hint{margin:6px 0;color:#a6b3c6;font-size:10px;line-height:1.55}
+.store-details{width:100%;margin-top:9px;border-top:1px solid #2d3a50;padding-top:8px}
+.store-details summary{cursor:pointer;color:#c9c2f0;font-size:10px;font-weight:800}
+.store-details[open] summary{margin-bottom:8px}
+.retailer-note{margin:10px 0 0;padding:9px 10px;border-left:2px solid #8b7bd0;background:#191d31;color:#c5c0d9;font-size:10px;line-height:1.55}
+.empty-state,.load-error{grid-column:1/-1;padding:24px;border:1px dashed #46536b;border-radius:14px;color:#aebbd0;text-align:center;font-size:12px}
+.additional-section{margin-top:32px;padding-top:22px;border-top:1px solid var(--line)}
+.additional-section h2{margin:0;font:600 20px "Space Grotesk",sans-serif}
+.additional-section>p{color:var(--muted);font-size:12px;line-height:1.6}
+.additional-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:13px}
+.additional-card{display:flex;align-items:flex-start;gap:10px;padding:13px;border:1px solid var(--line);border-radius:13px;background:#111a29}
+.additional-icon{display:grid;place-items:center;flex:0 0 31px;height:31px;border-radius:9px;background:#2b2649;color:#d0c6ff}
+.additional-card h3{margin:0 0 4px;font:600 12px "Space Grotesk",sans-serif}
+.additional-card p{margin:0;color:#93a2b8;font-size:10px;line-height:1.5}
+.additional-card a{display:inline-flex;margin-top:8px;color:#c7baff;font-size:10px;font-weight:800;text-decoration:none}
+.additional-card a:hover{text-decoration:underline}
+.notice{margin:24px 0 0;padding:13px 15px;border:1px solid #35445c;border-radius:12px;background:#101a29;color:#aab8cd;font-size:10px;line-height:1.65}
+footer{margin-top:23px;color:#77869d;font-size:10px;line-height:1.7}
+[hidden]{display:none!important}
+@media(max-width:780px){.book-grid{grid-template-columns:1fr}.additional-grid{grid-template-columns:1fr 1fr}.toolbar{grid-template-columns:1fr 1fr}.toolbar .field:first-child{grid-column:1/-1}}
+@media(max-width:520px){main{width:min(100% - 22px,680px);padding-top:13px}header{margin-bottom:25px}.brand{font-size:15px}.header-actions{gap:9px}.header-actions a{font-size:10px}.hero{border-radius:18px;padding:21px}.hero-copy{font-size:12px}.hero-button{flex:1}.toolbar{grid-template-columns:1fr}.toolbar .field:first-child{grid-column:auto}.book-card{grid-template-columns:82px minmax(0,1fr);gap:11px;padding:11px}.book-cover,.book-cover-image{min-height:132px}.book-main h3{font-size:15px}.book-description{font-size:10px}.store-links{grid-template-columns:1fr 1fr}.additional-grid{grid-template-columns:1fr}.catalogue-heading{align-items:flex-start;flex-direction:column}}
+@media(max-width:360px){.book-card{grid-template-columns:1fr}.book-cover{min-height:160px;max-height:190px}.book-cover-image{max-height:190px}.store-links{grid-template-columns:1fr}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<main>
+<header>
+  <a class="brand" href="/" aria-label="Books home"><span class="brand-mark" aria-hidden="true">✳</span><span>BOOKS</span></a>
+  <nav class="header-actions" aria-label="Page navigation">
+    <a href="/" id="back-to-app">← Back to app</a>
+    <a href="https://www.amazon.com/author/mathiassimiyu" target="_blank" rel="noopener noreferrer">Author page ↗</a>
+  </nav>
+</header>
+
+<section class="hero" aria-labelledby="page-title">
+  <p class="eyebrow">BOOKS & READING</p>
+  <h1 id="page-title">Find your next read.<br><span>Choose where to buy.</span></h1>
+  <p class="hero-copy">Search the collection, compare available editions, and open the bookstore you prefer. Choose a favourite store once and we’ll bring its listings to the top wherever that store is recorded.</p>
+  <div class="hero-actions">
+    <a class="hero-button" href="#catalogue">Browse all books ↓</a>
+    <a class="hero-button secondary" href="#additional-section">More Books2Read links ↗</a>
+  </div>
+</section>
+
+<section class="toolbar" aria-label="Book search and preferences">
+  <div class="field">
+    <label for="book-search">Search titles, topics or bookstores</label>
+    <input id="book-search" type="search" placeholder="Try a title, Kobo, paperback…" autocomplete="off">
+  </div>
+  <div class="field">
+    <label for="preferred-store">Your preferred bookstore</label>
+    <select id="preferred-store"><option value="">No preference</option></select>
+  </div>
+  <div class="field">
+    <label for="format-filter">Edition format</label>
+    <select id="format-filter"><option value="all">All formats</option></select>
+  </div>
+</section>
+<p class="preference-status" id="preference-status" role="status" aria-live="polite">Your preferred store is saved only in this browser. It highlights direct listings where available; it never hides other stores.</p>
+
+<section id="catalogue" aria-labelledby="catalogue-title">
+  <div class="catalogue-heading">
+    <div><h2 id="catalogue-title">The collection</h2><p>Open a store link to check its current price, format and availability.</p></div>
+    <span class="count" id="book-count" aria-live="polite">Loading books…</span>
+  </div>
+  <div class="book-grid" id="book-grid">
+    <p class="load-error">Loading the book collection…</p>
+  </div>
+  <p class="empty-state" id="empty-state" hidden>No books match those filters. Try a different title, store or format.</p>
+</section>
+
+<section class="additional-section" id="additional-section" aria-labelledby="additional-title" hidden>
+  <h2 id="additional-title">More Books2Read links</h2>
+  <p>These additional universal links were shared separately and have not yet been matched to a named catalogue title.</p>
+  <div class="additional-grid" id="additional-grid"></div>
+</section>
+
+<p class="notice">Retailer choices depend on the title and your country. Prices, stock, currency, shipping and checkout are controlled by each bookstore. Books2Read opens its own universal page, where you can review the stores and formats it offers. Your preferred-store setting stays on this device and does not create an account.</p>
+<footer>External store pages open separately so you can return to the catalogue. No payment details are collected here.</footer>
+</main>
+<script src="/books.js?v=20261127b" defer></script>
+</body>
+</html>
