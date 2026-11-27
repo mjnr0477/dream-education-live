@@ -136,7 +136,7 @@
       '<section class="books-reading-intro"><span class="books-reading-eyebrow">BOOK SPOTLIGHT</span>' +
       '<h2>Discover your next read</h2>' +
       '<p>Browse all titles, compare available editions and prioritize the bookstore you prefer. You can also open the featured book or explore free learning resources.</p>' +
-      '<a class="books-reading-primary" href="https://dream-ai-live.onrender.com/books.html">Browse all books & choose your store <span aria-hidden="true">↗</span></a>' +
+      '<a class="books-reading-primary" href="/books.html">Browse all books & choose your store <span aria-hidden="true">↗</span></a>' +
       '</section><section class="books-reading-section" aria-labelledby="books-reading-featured-heading">' +
       '<div class="books-reading-section-heading"><span class="books-reading-eyebrow">FEATURED</span><h2 id="books-reading-featured-heading">Featured book</h2>' +
       '<p>Choose a bookstore from the universal link. Availability, formats and prices may vary by country.</p></div>' +
