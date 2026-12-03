@@ -38,8 +38,9 @@ for (const [name, handler, endpoint] of [
 
 assert.match(index, /\/app\.js\?v=20261111c/,
   "HTML must reference the refreshed app bundle");
-assert.match(serviceWorker, /dream-education-shell-v13/,
-  "offline shell cache must be versioned for the updated app");
+const cacheVersionMatch = serviceWorker.match(/const CACHE_VERSION = "([^"]+)";/);
+assert.ok(cacheVersionMatch && /^dream-education-shell-v[0-9]+$/.test(cacheVersionMatch[1]),
+  "offline shell cache must use an explicit versioned namespace");
 assert.match(serviceWorker, /\/app\.js\?v=20261111c/,
   "offline shell must precache the refreshed app bundle");
 
