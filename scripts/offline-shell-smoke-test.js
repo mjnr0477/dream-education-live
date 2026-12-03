@@ -36,7 +36,10 @@ assert.ok(register.includes('window.matchMedia("(max-width: 760px)")'), "mobile 
 assert.match(register, /calc\(76px \+ env\(safe-area-inset-bottom, 0px\)\)/, "mobile status notice must sit above the bottom navigation and safe area");
 assert.match(register, /addEventListener\("resize", positionStatus/, "status notice position should update when the viewport rotates or resizes");
 assert.ok(html.includes("/offline-support.js?v=20261111e"), "updated offline support script must bypass old browser cache");
-assert.ok(worker.includes("/offline-support.js?v=20261111e") && worker.includes("dream-education-shell-v13"), "offline shell must precache the install prompt code under a fresh cache");
+const cacheVersionMatch = worker.match(/const CACHE_VERSION = "([^"]+)";/);
+assert.ok(cacheVersionMatch && /^dream-education-shell-v[0-9]+$/.test(cacheVersionMatch[1]), "offline shell must use an explicit versioned cache namespace");
+assert.ok(worker.includes("/offline-support.js?v=20261111e") && shellUrls.includes("/offline-support.js?v=20261111e"), "offline shell must precache the current install prompt asset");
+assert.ok(worker.includes('key.startsWith("dream-education-shell-") && key !== CACHE_VERSION'), "offline shell must remove superseded cache versions on activation");
 assert.match(register, /Saved notes: Learn → Notes & Study Materials → My offline notes/, "offline toast should tell learners where to reopen saved notes");
 assert.match(offline, /Notes you explicitly saved while signed in on this device can be reopened from Learn → Notes & Study Materials → My offline notes/i, "offline page should explain how to reopen previously saved notes");
 assert.match(html, /rel="manifest" href="\/manifest\.webmanifest"/, "manifest should be linked");
