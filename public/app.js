@@ -90,15 +90,18 @@ function escapeHTML(value) {
       cards: [
         {
           title: "Learners",
-          text: "Keep learning relationships connected to the learner's education journey."
+          text: "Find learner accounts and build connections across Dream Education.",
+          action: "general-connections"
         },
         {
           title: "Teachers",
-          text: "Support communication between learners and educators."
+          text: "Find teachers and connect around teaching and learning.",
+          action: "general-connections"
         },
         {
           title: "Parents & schools",
-          text: "Keep the wider learning community connected."
+          text: "Find parents and schools and connect with the wider learning community.",
+          action: "general-connections"
         },
         {
           title: "Parent Space",
@@ -1714,11 +1717,12 @@ document.addEventListener("click", function (event) {
         return;
       }
 
-      if (
-        currentTitle.trim().toLowerCase() === "stay connected." &&
-        typeof openTeacherConnections === "function"
-      ) {
-        openTeacherConnections();
+      if (currentTitle.trim().toLowerCase() === "stay connected.") {
+        // General Connections serves every account role; the teacher-only
+        // connection manager is reserved for teacher dashboard workflows.
+        if (window.DreamEducationConnections && typeof window.DreamEducationConnections.open === "function") {
+          window.DreamEducationConnections.open();
+        }
       }
 
       return;
