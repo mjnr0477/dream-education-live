@@ -1,15 +1,12 @@
 (function () {
   "use strict";
 
-  const STORAGE_PASSWORD = "dream_code_generator_owner_password";
   const STORAGE_HISTORY = "dream_code_generator_history";
   const SESSION_UNLOCKED = "dream_code_generator_unlocked";
 
   const lockScreen = document.getElementById("lock-screen");
   const generatorScreen = document.getElementById("generator-screen");
 
-  const unlockForm = document.getElementById("unlock-form");
-  const passwordInput = document.getElementById("password-input");
   const lockMessage = document.getElementById("lock-message");
 
   const requestInput = document.getElementById("request-input");
@@ -35,10 +32,6 @@
      SECURITY / OWNER LOCK
      ========================= */
 
-  function hasOwnerPassword() {
-    return Boolean(localStorage.getItem(STORAGE_PASSWORD));
-  }
-
   function setMessage(message) {
     lockMessage.textContent = message || "";
   }
@@ -50,49 +43,28 @@
     requestInput.focus();
   }
 
-  function showLockScreen() {
+  function showLockScreen(message) {
     generatorScreen.classList.add("hidden");
     lockScreen.classList.remove("hidden");
-    passwordInput.value = "";
-    setMessage("");
-    passwordInput.focus();
+    setMessage(message || "Sign in to Dream Education with the owner account, then reopen this workspace.");
   }
 
-  function unlock(password) {
-    const storedPassword = localStorage.getItem(STORAGE_PASSWORD);
-
-    if (!storedPassword) {
-      if (!password || password.length < 8) {
-        setMessage("Create a password with at least 8 characters.");
-        return false;
+  async function checkOwnerAccess() {
+    showLockScreen("Checking your verified Dream Education owner session…");
+    try {
+      if (!window.DreamCodeProvider || typeof window.DreamCodeProvider.verifyOwnerAccess !== "function") {
+        throw new Error("The Code Generator authentication module did not load. Refresh Dream Education and try again.");
       }
-
-      localStorage.setItem(STORAGE_PASSWORD, password);
-      sessionStorage.setItem(SESSION_UNLOCKED, "true");
+      await window.DreamCodeProvider.verifyOwnerAccess();
       showGenerator();
-      return true;
+      status.textContent = "Verified owner access. Ready to create.";
+    } catch (error) {
+      showLockScreen(error.message || "Unable to verify owner access. Sign in to Dream Education and try again.");
     }
-
-    if (password !== storedPassword) {
-      setMessage("Incorrect owner password.");
-      return false;
-    }
-
-    sessionStorage.setItem(SESSION_UNLOCKED, "true");
-    showGenerator();
-    return true;
   }
-
-
-  unlockForm.addEventListener("submit", function (event) {
-    event.preventDefault();
-    unlock(passwordInput.value);
-  });
-
 
   lockButton.addEventListener("click", function () {
-    sessionStorage.removeItem(SESSION_UNLOCKED);
-    showLockScreen();
+    window.location.href = "/";
   });
 
 
@@ -415,13 +387,6 @@
      STARTUP
      ========================= */
 
-  if (
-    sessionStorage.getItem(SESSION_UNLOCKED) === "true" &&
-    hasOwnerPassword()
-  ) {
-    showGenerator();
-  } else {
-    showLockScreen();
-  }
+  checkOwnerAccess();
 
 })();
