@@ -388,7 +388,9 @@ function escapeHTML(value) {
               : isChat
                 ? '<button class="panel-action" type="button" data-panel-action="chat">Open Chat</button>'
               : isGeneralConnections
-                ? '<button class="panel-action" type="button" data-panel-action="general-connections">Open General Connections</button>'
+                ? '<button class="panel-action" type="button" data-panel-action="general-connections">' +
+                  (card.title === "General Connections" ? "Open General Connections" : "Find " + card.title) +
+                  "</button>"
                 : isUniversalMessenger
                   ? '<button class="panel-action" type="button" data-panel-action="universal-connector">Open Universal Connector</button>'
                 : isCodingLab
