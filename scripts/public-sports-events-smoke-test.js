@@ -46,6 +46,10 @@ const { getPublicSportsEvents, normalizeSportScore, normalizeSportsDb, isUpcomin
   assert.equal(isUpcomingOrLive({ kickoff: "2026-10-14T15:00:00Z", match_status: "Match Started" }, testNow), false);
 
   const oldFetch = global.fetch;
+  const oldNow = Date.now;
+  // Keep this historical fixture scenario deterministic as the calendar advances.
+  // The mock form rows are Aug 15–Oct 13, 2026, so the test clock is Oct 14, 2026.
+  Date.now = () => testNow;
   const requests = [];
   global.fetch = async url => {
     const value = String(url);
@@ -114,6 +118,7 @@ const { getPublicSportsEvents, normalizeSportScore, normalizeSportsDb, isUpcomin
     assert.ok(requests.every(url => !url.includes("oddspapi.io")));
   } finally {
     global.fetch = oldFetch;
+    Date.now = oldNow;
   }
   console.log("Public sports event source and results-model smoke test passed.");
 })().catch(error => { console.error(error); process.exitCode = 1; });
