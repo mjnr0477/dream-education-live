@@ -2480,6 +2480,33 @@ Return a learner-facing teaching response only.
  * - Fake/placeholder output is rejected.
  */
 
+app.get("/api/code-generator/access", async (req, res) => {
+  res.set("Cache-Control", "no-store");
+  try {
+    const auth = await getAuthenticatedAccount(req);
+    if (!auth.success) {
+      return res.status(auth.status || 401).json({
+        success: false,
+        message: auth.error || "Dream Education sign-in is required."
+      });
+    }
+    // Owner authority is resolved only from the verified Supabase identity.
+    if (auth.account.owner_account !== true) {
+      return res.status(403).json({
+        success: false,
+        message: "This account is not authorized to use the private Code Generator. Sign in with the owner account."
+      });
+    }
+    return res.json({ success: true, authorized: true });
+  } catch (error) {
+    console.error("Code generator access check failed:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Unable to verify Code Generator access right now."
+    });
+  }
+});
+
 app.post("/api/code-generator", async (req, res) => {
   try {
     const auth = await getAuthenticatedAccount(req);

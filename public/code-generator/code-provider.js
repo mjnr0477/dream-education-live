@@ -15,35 +15,119 @@
    * - The real provider will be connected through a protected backend.
    */
 
+  const AUTH_KEY = "dream_education_auth";
+
+  function readSavedAuth() {
+    try {
+      return JSON.parse(localStorage.getItem(AUTH_KEY) || "null");
+    } catch (_) {
+      return null;
+    }
+  }
+
+  function tokenExpiresAt(token) {
+    try {
+      const part = String(token || "").split(".")[1];
+      if (!part) return 0;
+      const normalized = part.replace(/-/g, "+").replace(/_/g, "/");
+      const payload = JSON.parse(atob(normalized.padEnd(Math.ceil(normalized.length / 4) * 4, "=")));
+      return Number(payload.exp || 0) * 1000;
+    } catch (_) {
+      return 0;
+    }
+  }
+
+  async function refreshSavedSession(auth) {
+    const refreshToken = String(auth?.session?.refresh_token || "").trim();
+    if (!refreshToken) {
+      throw new Error("Your Dream Education sign-in has expired. Return to Dream Education, sign in again, then reopen Code Generator.");
+    }
+
+    const response = await fetch("/api/auth/refresh", {
+      method: "POST",
+      credentials: "same-origin",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ refresh_token: refreshToken })
+    });
+    const data = await response.json().catch(() => ({}));
+
+    const latest = readSavedAuth();
+    const latestRefreshToken = String(latest?.session?.refresh_token || "");
+    if (latest && latestRefreshToken && latestRefreshToken !== refreshToken) {
+      if (latest.success && latest.session?.access_token) return latest;
+      throw new Error("Your Dream Education session changed in another tab. Reopen Code Generator.");
+    }
+    if (!response.ok || data.success !== true ||
+        !data.session?.access_token || !data.session?.refresh_token) {
+      throw new Error(data.error || "Your Dream Education session could not be renewed. Sign in again and reopen Code Generator.");
+    }
+
+    localStorage.setItem(AUTH_KEY, JSON.stringify(data));
+    try {
+      window.dispatchEvent(new CustomEvent("dream-education-auth-changed"));
+    } catch (_) { }
+    return data;
+  }
+
+  async function getAccessToken(forceRefresh = false) {
+    let auth = readSavedAuth();
+    if (!auth || auth.success !== true || !auth.session) {
+      throw new Error("Sign in to Dream Education with the owner account, then reopen Code Generator.");
+    }
+    const accessToken = String(auth.session.access_token || "").trim();
+    const expiresAt = tokenExpiresAt(accessToken);
+    if (forceRefresh || !accessToken || (expiresAt && expiresAt <= Date.now() + 60000)) {
+      auth = await refreshSavedSession(auth);
+    }
+    const token = String(auth?.session?.access_token || "").trim();
+    if (!token) {
+      throw new Error("Your Dream Education sign-in is missing or expired. Sign in again and reopen Code Generator.");
+    }
+    return token;
+  }
+
+  async function authenticatedFetch(url, options) {
+    let token = await getAccessToken(false);
+    const send = accessToken => fetch(url, {
+      ...(options || {}),
+      credentials: "same-origin",
+      headers: {
+        ...((options && options.headers) || {}),
+        "Authorization": "Bearer " + accessToken
+      }
+    });
+    let response = await send(token);
+    if (response.status === 401) {
+      token = await getAccessToken(true);
+      response = await send(token);
+    }
+    return response;
+  }
+
   const DreamCodeProvider = {
-    VERSION: "2.0.0",
+    VERSION: "2.1.0",
 
     endpoint: "/api/code-generator",
+
+    async verifyOwnerAccess() {
+      const response = await authenticatedFetch("/api/code-generator/access", {
+        method: "GET",
+        headers: { "Accept": "application/json" },
+        cache: "no-store"
+      });
+      const data = await response.json().catch(() => ({}));
+      if (!response.ok || data.success !== true || data.authorized !== true) {
+        throw new Error(data.message || "This account is not authorized to use the private Code Generator.");
+      }
+      return data;
+    },
 
     async generate(request) {
       validateRequest(request);
 
-      let auth;
-      try {
-        auth = JSON.parse(localStorage.getItem("dream_education_auth") || "null");
-      } catch (error) {
-        auth = null;
-      }
-
-      const token = auth && auth.success === true && auth.session
-        ? String(auth.session.access_token || "").trim()
-        : "";
-
-      if (!token) {
-        throw new Error("Dream Education sign-in is missing or expired. Return to Dream Education, sign in to the owner account again, then reopen Code Generator.");
-      }
-
-      const response = await fetch(this.endpoint, {
+      const response = await authenticatedFetch(this.endpoint, {
         method: "POST",
-        headers: {
-          "Content-Type": "application/json",
-          "Authorization": "Bearer " + token
-        },
+        headers: { "Content-Type": "application/json" },
         body: JSON.stringify(request)
       });
 
