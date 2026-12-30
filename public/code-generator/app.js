@@ -2,7 +2,6 @@
   "use strict";
 
   const STORAGE_HISTORY = "dream_code_generator_history";
-  const SESSION_UNLOCKED = "dream_code_generator_unlocked";
 
   const lockScreen = document.getElementById("lock-screen");
   const generatorScreen = document.getElementById("generator-screen");
